@@ -55,13 +55,17 @@ zero :: Matrix m => Int -> Int -> m
 zero w h = build w h (\_ _ -> 0)
 
 multiplyMatrix :: Matrix m => m -> m -> m
-multiplyMatrix a b = build (width b) (height a) cell where--assume: widht a == height b 
-    cell x y = sum [get a k y * get b x k | k <- [0..width a - 1]]
+multiplyMatrix a b 
+    | width a /= height b = error "invariant: widht a == height b"
+    | otherwise = build (width b) (height a) cell where
+        cell x y = sum [get a k y * get b x k | k <- [0..width a - 1]]
 
 determinant :: Matrix m => m -> Int
-determinant m = det 0 [0..width m - 1] where -- assume: width m == height m
-    det _ [] = 1
-    det y columns = sum [sign * value * det (y+1) (filter (/= x) columns)
-        | (sign, x) <- zip (cycle [1, -1]) columns, let value = get m x y, value /= 0
-                        ]
+determinant m 
+    | width m /= height m = error "invariant: width m == height m"
+    | otherwise = det 0 [0..width m - 1] where
+        det _ [] = 1
+        det y columns = sum [sign * value * det (y+1) (filter (/= x) columns)
+            | (sign, x) <- zip (cycle [1, -1]) columns, let value = get m x y, value /= 0
+                            ]
 
